@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Котенок, ты меня любишь? 💌</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Comic Sans MS', 'Pacifico', cursive, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #ffe9e9 0%, #ffd5d5 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+      padding: 20px;
+      transition: all 1.8s ease;
+    }
+
+    /* Состояние погасания */
+    body.fade-out {
+      background: #0a0a0a;
+      transition: all 2.5s ease;
+    }
+    
+    body.fade-out .card {
+      background: rgba(20, 20, 20, 0.98);
+      border-color: #222;
+      box-shadow: none;
+      transition: all 2.5s ease;
+    }
+    
+    body.fade-out .question,
+    body.fade-out .btn,
+    body.fade-out div {
+      opacity: 0.1;
+      filter: grayscale(100%);
+      transition: all 2.5s ease;
+      color: #444;
+    }
+
+    body.fade-out .floating-bg-heart {
+      opacity: 0.05 !important;
+      transition: all 2.5s ease;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 60px 20px 60px 20px;
+      padding: 3rem 2rem;
+      box-shadow: 0 20px 40px rgba(255, 80, 120, 0.3);
+      border: 3px solid rgba(255, 220, 220, 0.8);
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .question {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: #8b2c3a;
+      margin-bottom: 40px;
+      word-break: break-word;
+    }
+
+    .question span {
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-size: 1.8rem;
+      font-weight: bold;
+      padding: 15px 40px;
+      border-radius: 60px;
+      background: white;
+      box-shadow: 0 10px 0 rgba(0, 0, 0, 0.1);
+      transition: 0.2s ease;
+      border: 2px solid white;
+      letter-spacing: 2px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-yes {
+      background: #ff8a9c;
+      color: white;
+      text-shadow: 2px 2px 0 #b3475a;
+    }
+
+    .btn-no {
+      background: #acacac;
+      color: #4a4a4a;
+      font-size: 1.6rem;
+      padding: 12px 30px;
+    }
+
+    /* ПЛАВАЮЩИЕ СЕРДЕЧКИ НА ФОНЕ */
+    .floating-bg-heart {
+      position: fixed;
+      font-size: 1.8rem;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatAround 15s linear infinite;
+      color: rgba(255, 80, 120, 0.8);
+    }
+
+    @keyframes floatAround {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 0.2;
+      }
+      25% {
+        opacity: 0.35;
+      }
+      50% {
+        transform: translateY(-30px) rotate(180deg);
+        opacity: 0.2;
+      }
+      75% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(-60px) rotate(360deg);
+        opacity: 0.2;
+      }
+    }
+
+    /* Модальное окно с огромными буквами */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 100, 130, 0.2);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 3rem;
+      border-radius: 100px 30px 100px 30px;
+      text-align: center;
+      box-shadow: 0 30px 60px rgba(200, 60, 80, 0.6);
+      border: 8px solid #ffb6c1;
+      max-width: 700px;
+      width: 90%;
+      margin: 20px;
+      animation: pop 0.4s cubic-bezier(0.2, 1.3, 0.4, 1);
+      position: relative;
+      z-index: 1001;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.1); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content h2 {
+      font-size: 4.5rem;
+      color: #d63c5a;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .modal-content p {
+      font-size: 2.2rem;
+      color: #a13445;
+    }
+
+    .close-modal {
+      margin-top: 35px;
+      background: #ff8aa1;
+      border: none;
+      padding: 18px 50px;
+      font-size: 2rem;
+      border-radius: 60px;
+      color: white;
+      cursor: pointer;
+      border-bottom: 8px solid #b84c5c;
+      transition: 0.1s;
+      font-weight: bold;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Контейнер для МЕГА-ЗАЛПА сердечек */
+    .heart-burst {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    .floating-heart {
+      position: fixed;
+      font-size: 3rem;
+      animation: megaFloat 2.5s ease-out forwards;
+      z-index: 2001;
+      text-shadow: 0 0 20px rgba(255, 50, 100, 0.8);
+    }
+
+    @keyframes megaFloat {
+      0% {
+        transform: translateY(0) scale(0.2);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-120vh) scale(2.5);
+        opacity: 0;
+      }
+    }
+
+    /* Адаптация под мобильные */
+    @media (max-width: 600px) {
+      .card {
+        padding: 2rem 1.2rem;
+      }
+      
+      .question {
+        font-size: 1.9rem;
+      }
+      
+      .btn {
+        font-size: 1.5rem;
+        padding: 12px 25px;
+        min-width: 180px;
+      }
+      
+      .btn-no {
+        font-size: 1.3rem;
+        padding: 10px 20px;
+      }
+      
+      .modal-content h2 {
+        font-size: 3rem;
+      }
+      
+      .modal-content p {
+        font-size: 1.6rem;
+      }
+      
+      .close-modal {
+        font-size: 1.6rem;
+        padding: 15px 35px;
+      }
+      
+      .floating-bg-heart {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- КОНТЕЙНЕР ДЛЯ ПЛАВАЮЩИХ СЕРДЕЧЕК (фон) -->
+  <div id="bgHeartsContainer"></div>
+  
+  <!-- КОНТЕЙНЕР ДЛЯ МЕГА-ЗАЛПА -->
+  <div id="heartBurst" class="heart-burst"></div>
+
+  <!-- МОДАЛКА С ЛЮБОВЬЮ -->
+  <div id="loveModal" class="modal">
+    <div class="modal-content">
+      <h2>❤️ Я тебя тоже люблю! ❤️</h2>
+      <p style="font-size: 2.5rem;">Солнце, с 14 февраля!</p>
+      <p style="font-size: 1.8rem; margin-top: 25px;">🥰 Я рад, что ты у меня есть. Ты золотце! Твой Димка <3 🥰</p>
+      <button class="close-modal" id="hugButton">Мурлыкнуть в ответ 💞</button>
+    </div>
+  </div>
+
+  <!-- ОСНОВНАЯ КАРТОЧКА -->
+  <div class="card" id="valentineCard">
+    <div class="question">
+      <span>🐱</span> Котенок, ты меня любишь? <span>🐱</span>
+    </div>
+    
+    <div class="buttons" id="buttonContainer">
+      <button id="yesBtn" class="btn btn-yes">Да, очочоч 💘</button>
+      <button id="noBtn" class="btn btn-no">Нет, сходи погуляй</button>
+    </div>
+    <div style="margin-top: 40px; font-size: 1.8rem; color: #d67a8a;">💕💕💕</div>
+  </div>
+
+  <script>
+    // =============================================
+    // 1. СОЗДАЁМ ПЛАВАЮЩИЕ СЕРДЕЧКИ НА ФОНЕ
+    // =============================================
+    function createFloatingHearts() {
+      const container = document.getElementById('bgHeartsContainer');
+      const heartCount = 25; // Количество плавающих сердечек
+      
+      const hearts = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🩷', '💖', '💗', '💓', '💞', '💕', '♥️', '💘', '💝'];
+      
+      for (let i = 0; i < heartCount; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'floating-bg-heart';
+        heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+        
+        // Случайная позиция
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.top = Math.random() * 100 + '%';
+        
+        // Случайный размер
+        const size = 1 + Math.random() * 3;
+        heart.style.fontSize = size + 'rem';
+        
+        // Случайная задержка анимации
+        heart.style.animationDelay = Math.random() * 10 + 's';
+        
+        // Случайная длительность анимации
+        heart.style.animationDuration = 10 + Math.random() * 20 + 's';
+        
+        container.appendChild(heart);
+      }
+    }
+
+    // =============================================
+    // 2. МЕГА-ЗАЛП СЕРДЕЧЕК (150+ штук!)
+    // =============================================
+    function megaBurstHearts() {
+      const container = document.getElementById('heartBurst');
+      const heartCount = 180; // ЖЕСТКИЙ ЗАЛП!
+      
+      const hearts = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🩷', '💖', '💗', '💓', '💞', '💕', '♥️', '💘', '💝'];
+      
+      for (let i = 0; i < heartCount; i++) {
+        setTimeout(() => {
+          const heart = document.createElement('div');
+          heart.className = 'floating-heart';
+          
+          heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+          
+          // Случайная позиция по всей ширине экрана
+          heart.style.left = Math.random() * 100 + '%';
+          heart.style.top = Math.random() * 60 + 40 + '%'; // От нижней половины
+          
+          // Супер-размеры!
+          const size = 2 + Math.random() * 4;
+          heart.style.fontSize = size + 'rem';
+          
+          // Разная анимация
+          heart.style.animationDelay = Math.random() * 0.5 + 's';
+          heart.style.animationDuration = 1.5 + Math.random() * 1.5 + 's';
+          
+          container.appendChild(heart);
+          
+          setTimeout(() => {
+            heart.remove();
+          }, 3000);
+        }, i * 12); // Быстрая очередь
+      }
+    }
+
+    // =============================================
+    // 3. ПОГАСАНИЕ САЙТА
+    // =============================================
+    function fadeOutSite() {
+      document.body.classList.add('fade-out');
+      
+      setTimeout(() => {
+        const allButtons = document.querySelectorAll('button');
+        allButtons.forEach(btn => {
+          btn.disabled = true;
+          btn.style.pointerEvents = 'none';
+          btn.style.cursor = 'default';
+        });
+      }, 500);
+    }
+
+    // =============================================
+    // 4. НАЖАТИЕ НА "ОБНИМУ"
+    // =============================================
+    function handleHug() {
+      // Закрываем модалку
+      document.getElementById('loveModal').style.display = 'none';
+      
+      // МЕГА-ЗАЛП!
+      megaBurstHearts();
+      
+      // Погасание через 0.3 секунды
+      setTimeout(() => {
+        fadeOutSite();
+      }, 300);
+    }
+
+    // =============================================
+    // 5. УВЕЛИЧЕНИЕ КНОПКИ ДА
+    // =============================================
+    let yesButton = document.getElementById('yesBtn');
+    let currentFontSize = 1.8;
+    let currentPaddingV = 15;
+    let currentPaddingH = 40;
+
+    function makeYesBigger() {
+      currentFontSize += 0.7;
+      currentPaddingV += 10;
+      currentPaddingH += 22;
+
+      yesButton.style.fontSize = currentFontSize + 'rem';
+      yesButton.style.padding = currentPaddingV + 'px ' + currentPaddingH + 'px';
+      
+      let noBtn = document.getElementById('noBtn');
+      let noComputed = window.getComputedStyle(noBtn);
+      let noFontSize = parseFloat(noComputed.fontSize);
+      
+      if (noFontSize > 6) {
+        noBtn.style.fontSize = (noFontSize * 0.7) + 'px';
+      }
+      
+      let padV = parseFloat(noComputed.paddingTop);
+      let padH = parseFloat(noComputed.paddingLeft);
+      if (padV > 2) {
+        noBtn.style.padding = (padV * 0.7) + 'px ' + (padH * 0.7) + 'px';
+      }
+
+      if (currentFontSize > 6) {
+        noBtn.style.opacity = '0.2';
+      }
+      if (currentFontSize > 8.5) {
+        noBtn.style.opacity = '0.05';
+        noBtn.style.pointerEvents = 'none';
+      }
+      if (currentFontSize > 11) {
+        noBtn.style.opacity = '0';
+        noBtn.style.pointerEvents = 'none';
+        noBtn.style.position = 'absolute';
+        noBtn.style.left = '-9999px';
+      }
+    }
+
+    // =============================================
+    // 6. ПОКАЗ МОДАЛКИ
+    // =============================================
+    function showLove() {
+      document.getElementById('loveModal').style.display = 'flex';
+    }
+
+    // =============================================
+    // 7. ИНИЦИАЛИЗАЦИЯ
+    // =============================================
+    document.addEventListener('DOMContentLoaded', function() {
+      // Создаём плавающие сердечки на фоне
+      createFloatingHearts();
+      
+      // Кнопка ДА
+      document.getElementById('yesBtn').onclick = function(e) {
+        e.stopPropagation();
+        showLove();
+      };
+      
+      // Кнопка НЕТ
+      document.getElementById('noBtn').onclick = function(e) {
+        e.stopPropagation();
+        makeYesBigger();
+      };
+      
+      // Кнопка ОБНИМУ
+      document.getElementById('hugButton').onclick = function(e) {
+        e.stopPropagation();
+        handleHug();
+      };
+    });
+
+    // Закрытие модалки по клику на фон
+    window.onclick = function(event) {
+      const modal = document.getElementById('loveModal');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    };
+
+  </script>
+</body>
+</html>
